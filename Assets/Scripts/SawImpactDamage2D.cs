@@ -39,9 +39,6 @@ public sealed class SawImpactDamage2D : MonoBehaviour
     /// <summary>Raised for every damage tick, just before it is applied: (enemy, damage dealt, saw spin in deg/s, impact speed).</summary>
     public event Action<EnemyHealth2D, float, float, float> DamagedEnemy;
 
-    /// <summary>Raised for every damage tick, just before it is applied: (enemy, damage dealt, saw spin in deg/s, impact speed).</summary>
-    public event Action<EnemyHealth2D, float, float, float> DamagedEnemy;
-
     private void Awake()
     {
         sawBody = GetComponent<Rigidbody2D>();
