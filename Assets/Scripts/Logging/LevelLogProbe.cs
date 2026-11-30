@@ -406,11 +406,16 @@ public sealed class LevelLogProbe : MonoBehaviour
         object orderOk = "-";
         if (level.KillInOrder && hazard.killOrder > 0)
         {
-            int next = int.MaxValue;
+            // OK when the kill falls inside the window of the lowest `HittableNumbers` numbers still alive.
+            SortedSet<int> remaining = new();
             foreach (Hazard other in liveHazards)
-                if (other.alive && other.killOrder > 0 && other.killOrder < next)
-                    next = other.killOrder;
-            orderOk = hazard.killOrder == next;
+                if (other.alive && other.killOrder > 0)
+                    remaining.Add(other.killOrder);
+            int lowerCount = 0;
+            foreach (int order in remaining)
+                if (order < hazard.killOrder)
+                    lowerCount++;
+            orderOk = lowerCount < level.HittableNumbers;
         }
 
         if (openPasses.ContainsKey(enemy))

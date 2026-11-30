@@ -124,6 +124,29 @@ class Attempt:
         return f"{self.scene} #{self.number}"
 
     @property
+    def real_clock(self):
+        """True when the level clock did not run for most of the attempt (the Tutorial holds it)."""
+        moves = self.of("move")
+        if len(moves) < 3:
+            return False
+        lt_span = (moves[-1].get("lt") or 0) - (moves[0].get("lt") or 0)
+        t_span = moves[-1]["t"] - moves[0]["t"]
+        return t_span > 0 and lt_span < 0.5 * t_span
+
+    def clock(self, events):
+        """x values for these events: level time, or seconds since the attempt started (real_clock)."""
+        if self.real_clock:
+            return np.array([e["t"] - self.start["t"] for e in events], dtype=float)
+        return col(events, "lt")
+
+    def at(self, event, key="lt"):
+        return (event["t"] - self.start["t"]) if self.real_clock else event.get(key)
+
+    @property
+    def clock_label(self):
+        return "seconds since level start" if self.real_clock else "level time (s)"
+
+    @property
     def result(self):
         return self.end.get("result") if self.end else "unfinished"
 
@@ -236,14 +259,14 @@ def plot_map(att, level_moves):
     # Left: this attempt's path, coloured by level time.
     a1.set_title(f"Path - {att.label}")
     if len(moves) >= 2:
-        xs, ys, lts = col(moves, "x"), col(moves, "y"), col(moves, "lt")
+        xs, ys, lts = col(moves, "x"), col(moves, "y"), att.clock(moves)
         pts = np.column_stack([xs, ys])
         segments = np.stack([pts[:-1], pts[1:]], axis=1)
         lc = LineCollection(segments, cmap=SEQ, linewidths=2, capstyle="round")
         lc.set_array(lts[:-1])
         a1.add_collection(lc)
         bar = fig.colorbar(lc, ax=a1, fraction=0.04, pad=0.02)
-        bar.set_label("level time (s)")
+        bar.set_label(att.clock_label)
         bar.outline.set_visible(False)
         a1.scatter([xs[0]], [ys[0]], s=60, color=SURFACE, edgecolors=TEXT, linewidths=1.5, zorder=4,
                    label="start")
@@ -251,9 +274,9 @@ def plot_map(att, level_moves):
         def player_at(lt):
             return np.interp(lt, lts, xs), np.interp(lt, lts, ys)
 
-        kills = [k for k in att.of("kill") if k.get("lt") is not None]
+        kills = att.of("kill")
         if kills:
-            kx, ky = zip(*(player_at(k["lt"]) for k in kills))
+            kx, ky = zip(*(player_at(att.at(k)) for k in kills))
             a1.scatter(kx, ky, marker="*", s=170, color=ORANGE, edgecolors=SURFACE, linewidths=1,
                        zorder=6, label="kill (player position)")
     if att.enemies:
@@ -283,9 +306,9 @@ def plot_map(att, level_moves):
     a2.set_title(f"Time spent per 1x1 cell - all {attempts_n} attempt(s) of {att.scene}")
     if len(xs_all) > 1:
         step = 0.5
-        lts = col(moves, "lt")
-        if len(lts) > 2:
-            step = float(np.nanmedian(np.diff(lts)))
+        ts = col(moves, "t")  # real time between samples (the level clock may be held)
+        if len(ts) > 2:
+            step = float(np.nanmedian(np.diff(ts)))
         x0, x1 = np.floor(np.nanmin(xs_all)) - 1, np.ceil(np.nanmax(xs_all)) + 1
         y0, y1 = np.floor(np.nanmin(ys_all)) - 1, np.ceil(np.nanmax(ys_all)) + 1
         h = a2.hist2d(xs_all, ys_all, bins=[np.arange(x0, x1 + 1), np.arange(y0, y1 + 1)],
@@ -309,7 +332,7 @@ def plot_saw(att):
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(12.5, 5.6), sharex=True,
                                  gridspec_kw={"height_ratios": [2.2, 1]})
     a1.set_title(f"Saw spin - {att.label}")
-    lt = col(saws, "lt")
+    lt = att.clock(saws)
     a1.plot(lt, col(saws, "maxSpin"), color=BLUE_LIGHT, lw=1.2, label="max spin in the second")
     a1.plot(lt, col(saws, "avgSpin"), color=BLUE, lw=2, label="average spin")
     for y, name in ((POWERED_SPIN, "powered 650°/s"), (CAP_SPIN, "damage cap 1180°/s")):
@@ -320,11 +343,12 @@ def plot_saw(att):
         damage = col(passes, "damage")
         killed = col(passes, "killed") == 1
         sizes = 25 + np.nan_to_num(damage) * 7
-        a1.scatter(col(passes, "lt")[~killed], col(passes, "avgSpin")[~killed], s=sizes[~killed],
+        pt = att.clock(passes)
+        a1.scatter(pt[~killed], col(passes, "avgSpin")[~killed], s=sizes[~killed],
                    color=ORANGE, edgecolors=SURFACE, linewidths=1.5, zorder=4,
                    label="saw pass through an enemy (size = damage)")
         if killed.any():
-            a1.scatter(col(passes, "lt")[killed], col(passes, "avgSpin")[killed], s=sizes[killed],
+            a1.scatter(pt[killed], col(passes, "avgSpin")[killed], s=sizes[killed],
                        color=ORANGE, edgecolors=TEXT, linewidths=1.8, zorder=5, label="pass that killed")
     for s in att.of("spin_up"):
         a1.axvline(s["seconds"], color=AQUA, lw=1.5)
@@ -344,7 +368,7 @@ def plot_saw(att):
     a2.set_ylim(0, 112)
     a2.set_yticks([0, 50, 100])
     a2.set_ylabel("powered %")
-    a2.set_xlabel("level time (s)")
+    a2.set_xlabel(att.clock_label)
     a2.legend(loc="upper left", bbox_to_anchor=(0, -0.32), ncol=2)
     fig.tight_layout()
     return fig
@@ -355,7 +379,7 @@ def plot_risk(att):
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(12.5, 5.2), sharex=True,
                                  gridspec_kw={"height_ratios": [2.4, 1]})
     a1.set_title(f"Distance to enemies - {att.label}")
-    lt = col(moves, "lt")
+    lt = att.clock(moves)
     near = col(moves, "nearEnemy")
     shot = col(moves, "nearShot")
     top = max(6.0, float(np.nanmax(near)) if np.isfinite(near).any() else 6.0)
@@ -363,16 +387,21 @@ def plot_risk(att):
     a1.plot(lt, near, color=BLUE, lw=2, label="nearest enemy")
     if np.isfinite(shot).any():
         a1.plot(lt, shot, color=AQUA, lw=1.5, label="nearest enemy shot")
-    for k in att.of("kill"):
-        a1.axvline(k["lt"], color=MUTED, lw=1, ls=":")
-        a1.annotate("kill", (k["lt"], top), xytext=(2, -10), textcoords="offset points", fontsize=7.5,
-                    color=TEXT2)
+    previous, drop_last = None, 10
+    for i, k in enumerate(att.of("kill")):
+        x = att.at(k)
+        a1.axvline(x, color=MUTED, lw=1, ls=":")
+        # Stagger labels of kills that come close together so they don't overlap.
+        drop = 10 if previous is None or x - previous > 1.5 or drop_last == 22 else 22
+        a1.annotate("kill", (x, top), xytext=(2, -drop), textcoords="offset points", fontsize=7.5, color=TEXT2)
+        previous, drop_last = x, drop
     for h in att.of("hit"):
-        a1.axvline(h["lt"], color=CRITICAL, lw=1.5)
-        a1.annotate(f"hit ({h.get('enemyId') or h.get('source')})", (h["lt"], top), xytext=(3, -22),
+        x = att.at(h)
+        a1.axvline(x, color=CRITICAL, lw=1.5)
+        a1.annotate(f"hit ({h.get('enemyId') or h.get('source')})", (x, top), xytext=(3, -34),
                     textcoords="offset points", fontsize=7.5, color=CRITICAL)
     for c in att.of("close_call"):
-        a1.scatter([c["lt"]], [0.15], marker="^", s=40, color=AQUA, zorder=5)
+        a1.scatter([att.at(c)], [0.15], marker="^", s=40, color=AQUA, zorder=5)
     a1.set_ylim(0, top * 1.05)
     a1.set_ylabel("distance (units)")
     a1.legend(loc="upper left", bbox_to_anchor=(0, -0.04), ncol=4)
@@ -382,7 +411,7 @@ def plot_risk(att):
     a2.set_ylim(0, (hearts_max or 5) + 0.5)
     a2.set_yticks(range(0, int(hearts_max or 5) + 1))
     a2.set_ylabel("hearts")
-    a2.set_xlabel("level time (s)")
+    a2.set_xlabel(att.clock_label)
     fig.tight_layout()
     return fig
 
@@ -400,7 +429,7 @@ LEARNING = [
 
 
 def plot_learning(attempts):
-    done = [a for a in attempts if a.summary]
+    done = [a for a in attempts if a.summary and a.result in ("won", "lost")]
     fig, axes = plt.subplots(2, 3, figsize=(12.5, 6))
     labels = [f"{a.scene.replace('Level_', 'L')}·{a.number}" for a in done]
     x = np.arange(len(done))
@@ -545,10 +574,12 @@ def build_report(sessions, out_dir):
     out.append(f"<img src='{add('overview_results', plot_results(attempts))}' alt='Attempts per level by result'>"
                if attempts else "<p class='note'>No level attempts in these logs yet.</p>")
     out.append(f"<img src='{add('overview_sessions', plot_sessions(sessions))}' alt='Session time'>")
-    if any(a.summary for a in attempts):
+    if any(a.summary and a.result in ("won", "lost") for a in attempts):
         out.append("<h3>Learning across attempts</h3>")
-        out.append("<p class='note'>One point per finished attempt, oldest first. A dashed trend line "
-                   "appears from 3 attempts on; more attempts make the learning curve meaningful.</p>")
+        out.append("<p class='note'>One point per attempt that ended in a win or a loss, oldest first "
+                   "(restarted or abandoned attempts are left out). A dashed trend line appears from 3 attempts on. "
+                   "Different levels differ in difficulty, so compare repeat attempts of the same level to "
+                   "separate learning from level difficulty.</p>")
         out.append(f"<img src='{add('overview_learning', plot_learning(attempts))}' alt='Learning curves'>")
 
     # Attempts table

@@ -167,7 +167,11 @@ public sealed class LevelHUD : MonoBehaviour
             enemyMarkers[i].gameObject.SetActive(false);
 
         if (orderText != null)
-            orderText.text = level.NextKillOrder > 0 ? $"KILL ORDER   NEXT: <color=#{ColorUtility.ToHtmlStringRGB(theme.gold)}>#{level.NextKillOrder}</color>" : "KILL ORDER   DONE";
+        {
+            string gold = ColorUtility.ToHtmlStringRGB(theme.gold);
+            string next = "#" + string.Join(" #", level.HittableKillOrders);
+            orderText.text = level.NextKillOrder > 0 ? $"KILL ORDER   NEXT: <color=#{gold}>{next}</color>" : "KILL ORDER   DONE";
+        }
     }
 
     private void RefreshArrows()
@@ -380,6 +384,14 @@ public sealed class LevelHUD : MonoBehaviour
         TextMeshProUGUI title = RuntimeUi.CreateText(introObject.transform, "Title", 60, TextAlignmentOptions.Center, theme.paper, UiFont.Title);
         title.text = level.LevelTitle.ToUpperInvariant();
         RuntimeUi.Place(title.rectTransform, new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1800f, 110f));
+
+        LevelAmbience ambience = FindFirstObjectByType<LevelAmbience>();
+        if (ambience != null && !string.IsNullOrEmpty(ambience.ThemeName))
+        {
+            TextMeshProUGUI themeLine = RuntimeUi.CreateText(introObject.transform, "Theme", 42, TextAlignmentOptions.Center, theme.soft);
+            themeLine.text = $"\u2014 {ambience.ThemeName} \u2014";
+            RuntimeUi.Place(themeLine.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, 64f), new Vector2(1800f, 56f));
+        }
         UiTextShadow.Add(title, theme.red, new Vector2(7f, -7f));
 
         TextMeshProUGUI goal = RuntimeUi.CreateText(introObject.transform, "Objective", 48, TextAlignmentOptions.Center, theme.gold);

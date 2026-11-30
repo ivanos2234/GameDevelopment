@@ -1,5 +1,296 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1383374791528571902
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3164874235875462645}
+  - component: {fileID: 3321047500916291396}
+  - component: {fileID: 2861855299180577497}
+  - component: {fileID: 6792989340385050638}
+  - component: {fileID: 7838485434685163056}
+  - component: {fileID: 6161328563063034844}
+  - component: {fileID: 5993857390661295109}
+  - component: {fileID: 6329807039319352342}
+  m_Layer: 8
+  m_Name: Sword
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3164874235875462645
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.45, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 113960687619401501}
+  m_Father: {fileID: 7478403987278931950}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!50 &3321047500916291396
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 0.7
+  m_LinearDamping: 0.25
+  m_AngularDamping: 0.5
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 1
+  m_SleepingMode: 1
+  m_CollisionDetection: 1
+  m_Constraints: 0
+--- !u!61 &2861855299180577497
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0.6, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.7, y: 0.11}
+  m_EdgeRadius: 0
+--- !u!61 &6792989340385050638
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0.0625, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 0.235, y: 0.1}
+  m_EdgeRadius: 0
+--- !u!232 &7838485434685163056
+DistanceJoint2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_EnableCollision: 0
+  m_ConnectedRigidBody: {fileID: 3510568016044374374}
+  m_BreakForce: Infinity
+  m_BreakTorque: Infinity
+  m_BreakAction: 3
+  m_AutoConfigureConnectedAnchor: 0
+  m_Anchor: {x: 0, y: 0}
+  m_ConnectedAnchor: {x: 0, y: 0}
+  m_AutoConfigureDistance: 0
+  m_Distance: 2.6
+  m_MaxDistanceOnly: 1
+--- !u!233 &6161328563063034844
+HingeJoint2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_Enabled: 1
+  serializedVersion: 4
+  m_EnableCollision: 0
+  m_ConnectedRigidBody: {fileID: 7489580692014349631}
+  m_BreakForce: Infinity
+  m_BreakTorque: Infinity
+  m_BreakAction: 3
+  m_AutoConfigureConnectedAnchor: 1
+  m_Anchor: {x: 0, y: 0}
+  m_ConnectedAnchor: {x: 0.3333338, y: 0}
+  m_UseConnectedAnchor: 1
+  m_UseMotor: 0
+  m_Motor:
+    m_MotorSpeed: 0
+    m_MaximumMotorForce: 10000
+  m_UseLimits: 1
+  m_AngleLimits:
+    m_LowerAngle: -30
+    m_UpperAngle: 30
+--- !u!114 &5993857390661295109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d4dd00d7575b482ab4db6f943bc216b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordStick2D
+  bladeCollider: {fileID: 2861855299180577497}
+  handleCollider: {fileID: 6792989340385050638}
+  bladeBase: {x: 0.25, y: 0}
+  bladeTip: {x: 0.93, y: 0}
+  bladeSamples: 10
+  guardX: 0.22
+  guardHalfHeight: 0.13
+  minStickSpeed: 3
+  fullDepthSpeed: 10
+  minDepth: 0.2
+  maxDepth: 0.7
+  depthStep: 0.02
+  sinkTime: 0.08
+  stickToLockedEnemies: 0
+  sameEnemyCooldown: 0.35
+  limitLastHinge: 1
+  hingeLowerAngle: -30
+  hingeUpperAngle: 30
+  impactDamage: 3
+  impactDamagePerSpeed: 1
+  maxImpactDamage: 10
+  damageWhileStuck: 0
+  stuckDamagePerSecond: 8
+  stuckDamageInterval: 0.25
+  cutDamagePerUnit: 50
+  cutDamageInterval: 0.05
+  minStuckTime: 0.6
+  maxStuckTime: 4
+  cutResistance: 8
+  cutSpeedPerNewton: 0.15
+  maxCutSpeed: 5
+  slideAlongBladeWhenBlocked: 1
+  dragStandingEnemies: 1
+  dragMass: 1.5
+  dragLinearDamping: 3
+  dragAngularDamping: 5
+  dragFreezeRotation: 1
+  slideTime: 0.5
+  slideDamping: 4
+  slideStopSpeed: 0.15
+  currentPull: 0
+  lastHitSpeed: 0
+--- !u!114 &6329807039319352342
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1383374791528571902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e62b3fee827b4980bfd2ae9118c770bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SawRecall2D
+  recallKey: 1
+  useRightMouseButton: 0
+  trigger: 0
+  duration: 1
+  cooldown: 1
+  endOnArrival: 0
+  stopMomentumOnStart: 1
+  stopChainOnStart: 1
+  chainVelocityRetention: 0.85
+  pullStrength: 80
+  maxPullSpeed: 15
+  slowDownRadius: 0.5
+  stopDistance: 0.1
+  keepSpinning: 0
+  dealDamageWhileRecalling: 0
+  recallTint: {r: 1, g: 0.35, b: 0.3, a: 1}
+  tintStrength: 0.75
+  tintFadeTime: 0.12
+  tintedSprites: []
+  player: {fileID: 6768195291103340230}
+  chainRoot: {fileID: 0}
 --- !u!1 &1695063323778929154
 GameObject:
   m_ObjectHideFlags: 0
@@ -100,6 +391,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7478403987278931950}
+  - component: {fileID: 8401830986526789258}
   m_Layer: 0
   m_Name: PlayerRig
   m_TagString: Untagged
@@ -123,8 +415,24 @@ Transform:
   - {fileID: 6768195291103340230}
   - {fileID: 784477612227080868}
   - {fileID: 3413412288939759811}
+  - {fileID: 3164874235875462645}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8401830986526789258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1782261193637317846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8e7adead1b84d9dbc5481abf8226826, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponLoadout2D
+  shuriken: {fileID: 8116630658245205760}
+  sword: {fileID: 1383374791528571902}
+  weaponOverride: 0
 --- !u!1 &1924534970844539943
 GameObject:
   m_ObjectHideFlags: 0
@@ -308,6 +616,97 @@ MonoBehaviour:
   knockbackImpulse: 6
   flashInterval: 0.08
   deadTint: {r: 0.35, g: 0.35, b: 0.35, a: 1}
+--- !u!1 &2978189870769941933
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 113960687619401501}
+  - component: {fileID: 2001366008851562776}
+  m_Layer: 0
+  m_Name: Sword_sprite
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &113960687619401501
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2978189870769941933}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3164874235875462645}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &2001366008851562776
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2978189870769941933}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 1
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 4acbabadbc314f66bc696d82d3bddafd, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1, y: 0.265625}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &7083268630062286289
 GameObject:
   m_ObjectHideFlags: 0
@@ -459,6 +858,7 @@ GameObject:
   - component: {fileID: 1698175534107353997}
   - component: {fileID: 6337416573472494141}
   - component: {fileID: 5248087184072832215}
+  - component: {fileID: 4417260931582046613}
   m_Layer: 8
   m_Name: Saw
   m_TagString: Untagged
@@ -733,6 +1133,39 @@ TrailRenderer:
   m_Autodestruct: 0
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
+--- !u!114 &4417260931582046613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8116630658245205760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e62b3fee827b4980bfd2ae9118c770bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SawRecall2D
+  recallKey: 1
+  useRightMouseButton: 0
+  trigger: 0
+  duration: 1
+  cooldown: 1
+  endOnArrival: 0
+  stopMomentumOnStart: 1
+  stopChainOnStart: 1
+  chainVelocityRetention: 0.85
+  pullStrength: 80
+  maxPullSpeed: 15
+  slowDownRadius: 0.5
+  stopDistance: 0.1
+  keepSpinning: 0
+  dealDamageWhileRecalling: 1
+  recallTint: {r: 1, g: 0.35, b: 0.3, a: 1}
+  tintStrength: 0.75
+  tintFadeTime: 0.12
+  tintedSprites: []
+  player: {fileID: 6768195291103340230}
+  chainRoot: {fileID: 0}
 --- !u!1 &8719746759692349916
 GameObject:
   m_ObjectHideFlags: 0
