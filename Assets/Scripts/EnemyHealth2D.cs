@@ -27,6 +27,12 @@ public sealed class EnemyHealth2D : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("Saw ticks are added up and shown at most this often.")]
     private float damageNumberInterval = 0.35f;
 
+    [Header("Out-of-turn hits (kill-order levels)")]
+    [SerializeField, Tooltip("Spark color shown when the saw hits this enemy while it is not its turn.")]
+    private Color blockedSparkColor = new(0.6f, 0.65f, 0.75f, 1f);
+    [SerializeField, Min(0f), Tooltip("Blocked-hit sparks appear at most this often (seconds).")]
+    private float blockedFeedbackInterval = 0.25f;
+
     private float currentHealth;
     private Vector3 fillScale;
     private float fillCenterX;
@@ -39,12 +45,19 @@ public sealed class EnemyHealth2D : MonoBehaviour
     private SpriteRenderer orderPlate;
     private TextMeshPro orderText;
     private bool isNextInOrder;
+    private float nextBlockedFeedbackAt;
 
     public float CurrentHealth => currentHealth;
     public float MaxHealth => maxHealth;
     public bool IsDead => currentHealth <= 0f;
     public EnemyKind Kind => kind;
     public int KillOrder => killOrder;
+    /// <summary>True while a kill-order level protects this enemy because it is not its turn yet.</summary>
+    public bool DamageLocked { get; private set; }
+    /// <summary>True while the sword is stuck in this enemy (see <see cref="SwordStick2D"/>).</summary>
+    public bool IsImpaled { get; private set; }
+    /// <summary>False when hits are ignored: the enemy is dead or it is not its turn.</summary>
+    public bool CanTakeDamage => !IsDead && !DamageLocked;
 
     /// <summary>Raised once, just before the enemy is destroyed.</summary>
     public event Action<EnemyHealth2D> Died;
@@ -85,6 +98,18 @@ public sealed class EnemyHealth2D : MonoBehaviour
         orderText.color = isNext ? theme.bar : theme.paper;
     }
 
+    /// <summary>Set by the sword while it is stuck in this enemy.</summary>
+    public void SetImpaled(bool impaled)
+    {
+        IsImpaled = impaled;
+    }
+
+    /// <summary>Set by the LevelManager: while locked, all damage is ignored (it is not this enemy's turn).</summary>
+    public void SetDamageLocked(bool locked)
+    {
+        DamageLocked = locked;
+    }
+
     // A numbered plate above the enemy: its place in the kill order.
     private void CreateOrderBadge()
     {
@@ -122,6 +147,12 @@ public sealed class EnemyHealth2D : MonoBehaviour
         if (amount <= 0f || currentHealth <= 0f)
             return;
 
+        if (DamageLocked)
+        {
+            ShowBlockedHit(hitPoint);
+            return;
+        }
+
         float dealt = Mathf.Min(amount, currentHealth);
         currentHealth -= dealt;
         RefreshHealthBar();
@@ -143,6 +174,16 @@ public sealed class EnemyHealth2D : MonoBehaviour
         if (flashRoutine != null)
             StopCoroutine(flashRoutine);
         flashRoutine = StartCoroutine(HitFlash());
+    }
+
+    // A dull spark so the player can tell the hit landed but did nothing.
+    public void ShowBlockedHit(Vector2 hitPoint)
+    {
+        if (Time.time < nextBlockedFeedbackAt)
+            return;
+
+        nextBlockedFeedbackAt = Time.time + blockedFeedbackInterval;
+        DeathBurst2D.Spawn(hitPoint, DebrisSprite, blockedSparkColor, 3, 2f, 0.15f);
     }
 
     private Sprite DebrisSprite

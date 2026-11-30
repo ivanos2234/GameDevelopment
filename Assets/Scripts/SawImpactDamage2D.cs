@@ -31,6 +31,10 @@ public sealed class SawImpactDamage2D : MonoBehaviour
     public float LastImpactSpeed { get; private set; }
     public float LastDamageDealt { get; private set; }
     public float LastHitTime { get; private set; } = -1f;
+    /// <summary>While true, the saw is not pushed toward its target spin (used by <see cref="SawRecall2D"/>).</summary>
+    public bool SpinSuppressed { get; set; }
+    /// <summary>While true, the saw deals no damage (used by <see cref="SawRecall2D"/>).</summary>
+    public bool DamageSuppressed { get; set; }
 
     /// <summary>Raised for every damage tick, just before it is applied: (enemy, damage dealt, saw spin in deg/s, impact speed).</summary>
     public event Action<EnemyHealth2D, float, float, float> DamagedEnemy;
@@ -55,6 +59,9 @@ public sealed class SawImpactDamage2D : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (SpinSuppressed)
+            return;
+
         Vector2 relativeVelocity = sawBody.linearVelocity;
         float swingSpeed = relativeVelocity.magnitude;
 
@@ -107,7 +114,7 @@ public sealed class SawImpactDamage2D : MonoBehaviour
     public void TryDamageEnemy(Collider2D other)
     {
         EnemyHealth2D enemy = other.GetComponentInParent<EnemyHealth2D>();
-        if (enemy == null)
+        if (enemy == null || DamageSuppressed)
             return;
 
         if (nextDamageTime.TryGetValue(enemy, out float nextTime) && Time.time < nextTime)
@@ -119,6 +126,14 @@ public sealed class SawImpactDamage2D : MonoBehaviour
 
         float damage = damagePerSecond * damageTickInterval;
         Vector2 hitPoint = other.ClosestPoint(sawBody.worldCenterOfMass);
+
+        // Not this enemy's turn on a kill-order level: no damage, no hit event, just a dull spark.
+        if (enemy.DamageLocked)
+        {
+            enemy.ShowBlockedHit(hitPoint);
+            nextDamageTime[enemy] = Time.time + damageTickInterval;
+            return;
+        }
         float impactSpeed = sawBody.GetPointVelocity(hitPoint).magnitude;
         DamagedEnemy?.Invoke(enemy, Mathf.Min(damage, enemy.CurrentHealth), sawBody.angularVelocity, impactSpeed);
         enemy.TakeDamage(damage, hitPoint);

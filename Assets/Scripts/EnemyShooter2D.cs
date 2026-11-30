@@ -27,6 +27,10 @@ public sealed class EnemyShooter2D : MonoBehaviour
     [SerializeField, Tooltip("Layers that block line of sight, usually the walls.")]
     private LayerMask lineOfSightBlockers = 1;
 
+    [Header("Sword stuck in it")]
+    [SerializeField, Tooltip("Keep firing while the sword is stuck in this enemy. Off = it holds fire.")]
+    private bool shootWhileImpaled = false;
+
     [Header("Pattern")]
     [SerializeField] private ShotPattern pattern = ShotPattern.Aimed;
     [SerializeField, Min(1), Tooltip("Shots per volley for Spread and Ring.")]
@@ -79,7 +83,8 @@ public sealed class EnemyShooter2D : MonoBehaviour
         if (projectilePrefab == null || playerTarget == null)
             return;
 
-        bool canShoot = (playerHealth == null || !playerHealth.IsDead) && CanSeePlayer();
+        bool impaled = owner != null && owner.IsImpaled && !shootWhileImpaled;
+        bool canShoot = !impaled && (playerHealth == null || !playerHealth.IsDead) && CanSeePlayer();
         if (!canShoot)
         {
             // Hold the shot until the player steps back into view.

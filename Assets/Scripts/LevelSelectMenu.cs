@@ -50,6 +50,25 @@ public sealed class LevelSelectMenu : MonoBehaviour
             Close();
         else if (showTestUnlock && Keyboard.current.uKey.wasPressedThisFrame)
             ToggleTestUnlock();
+        else if (Keyboard.current.wKey.wasPressedThisFrame)
+        {
+            Sfx.Play(SfxKind.Click);
+            ToggleWeapon();
+        }
+    }
+
+    /// <summary>Switches between the shuriken and the sword. Each weapon has its own stars, times and unlocks.</summary>
+    public void ToggleWeapon()
+    {
+        WeaponSelection.Current = WeaponSelection.Next(WeaponSelection.Current);
+        Rebuild();
+    }
+
+    private void Rebuild()
+    {
+        Destroy(canvasRoot.gameObject);
+        BuildUi();
+        screen.SetActive(true);
     }
 
     private bool AllUnlocked => unlockAll || (showTestUnlock && PlayerPrefs.GetInt(UnlockAllKey, 0) == 1);
@@ -61,9 +80,7 @@ public sealed class LevelSelectMenu : MonoBehaviour
         PlayerPrefs.Save();
 
         // Rebuild the cards with the new lock state and stay open.
-        Destroy(canvasRoot.gameObject);
-        BuildUi();
-        screen.SetActive(true);
+        Rebuild();
     }
 
     public void Open()
@@ -142,6 +159,12 @@ public sealed class LevelSelectMenu : MonoBehaviour
                 total += 3;
             }
         }
+
+        WeaponKind weapon = WeaponSelection.Current;
+        Button weaponButton = RuntimeUi.CreateButton(stage, "Weapon Button",
+            $"WEAPON: {WeaponSelection.DisplayName(weapon)}  (W)", weapon == WeaponKind.Sword, ToggleWeapon, 16f, out TextMeshProUGUI weaponLabel);
+        RuntimeUi.PlaceTopLeft((RectTransform)weaponButton.transform, 700f, 146f, 520f, 52f);
+        weaponLabel.alignment = TextAlignmentOptions.Center;
 
         UIPixelIcon star = RuntimeUi.CreateIcon(stage, "Total Star", PixelIcon.Star, theme.gold, Color.white);
         RuntimeUi.PlaceTopLeft(star.rectTransform, 1640f, 88f, 36f, 36f);
@@ -276,7 +299,7 @@ public sealed class LevelSelectMenu : MonoBehaviour
         }
 
         TextMeshProUGUI keys = RuntimeUi.CreateText(stage, "Keys", 33, TextAlignmentOptions.TopRight, theme.muted);
-        keys.text = "Click a level  ·  Esc back";
+        keys.text = "Click a level  ·  W weapon  ·  Esc back";
         RuntimeUi.PlaceTopLeft(keys.rectTransform, 1212f, top + 54f, 600f, 44f);
     }
 }

@@ -167,7 +167,11 @@ public sealed class LevelHUD : MonoBehaviour
             enemyMarkers[i].gameObject.SetActive(false);
 
         if (orderText != null)
-            orderText.text = level.NextKillOrder > 0 ? $"KILL ORDER   NEXT: <color=#{ColorUtility.ToHtmlStringRGB(theme.gold)}>#{level.NextKillOrder}</color>" : "KILL ORDER   DONE";
+        {
+            string gold = ColorUtility.ToHtmlStringRGB(theme.gold);
+            string next = "#" + string.Join(" #", level.HittableKillOrders);
+            orderText.text = level.NextKillOrder > 0 ? $"KILL ORDER   NEXT: <color=#{gold}>{next}</color>" : "KILL ORDER   DONE";
+        }
     }
 
     private void RefreshArrows()

@@ -29,6 +29,14 @@ public sealed class EnemyChase2D : MonoBehaviour
     private float strafeSpeed = 0f;
     [SerializeField, Min(0.1f)] private float strafeSwitchInterval = 2f;
 
+    [Header("Sword stuck in it")]
+    [SerializeField, Tooltip("Run away from the player while the sword is stuck in this enemy, pulling on the chain (tug of war).")]
+    private bool fleeWhenImpaled = true;
+    [SerializeField, Min(0f), Tooltip("Force (newtons) the enemy pulls away with while the sword is stuck in it.")]
+    private float impaledFleeForce = 20f;
+    [SerializeField, Min(0f), Tooltip("It stops adding force once it moves away faster than this (units/s).")]
+    private float impaledFleeMaxSpeed = 4f;
+
     [Header("Wall avoidance")]
     [SerializeField, Tooltip("Layers the enemy steers around, usually the walls.")]
     private LayerMask obstacleLayers = 1;
@@ -46,6 +54,7 @@ public sealed class EnemyChase2D : MonoBehaviour
 
     private Rigidbody2D body;
     private Rigidbody2D playerBody;
+    private EnemyHealth2D health;
     private float retreatUntil;
     private float canRetreatAt;
     private int avoidSide;
@@ -64,6 +73,8 @@ public sealed class EnemyChase2D : MonoBehaviour
         chaseSpeed *= speed;
         retreatSpeed *= speed;
         strafeSpeed *= speed;
+        impaledFleeMaxSpeed *= speed;
+        health = GetComponentInParent<EnemyHealth2D>();
 
         if (playerTarget == null)
         {
@@ -97,6 +108,15 @@ public sealed class EnemyChase2D : MonoBehaviour
 
         Vector2 directionToPlayer = toPlayer / distance;
         Vector2 desiredVelocity = Vector2.zero;
+
+        // Sword stuck in it: pull away from the player with a force, so it can drag the player along the chain.
+        if (fleeWhenImpaled && health != null && health.IsImpaled)
+        {
+            Vector2 away = SteerAroundWalls(-directionToPlayer);
+            if (Vector2.Dot(body.linearVelocity, away) < impaledFleeMaxSpeed)
+                body.AddForce(away * impaledFleeForce);
+            return;
+        }
 
         // Measure only the player's movement toward the enemy. Including the
         // enemy's velocity can falsely look like a charge when it catches a

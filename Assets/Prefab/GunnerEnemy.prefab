@@ -38,7 +38,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5175689789952396533, guid: 4b2c6a3d9ace4ed4ebb2d57329e2a492, type: 3}
       propertyPath: maxHealth
-      value: 40
+      value: 15
       objectReference: {fileID: 0}
     - target: {fileID: 5175689789952396533, guid: 4b2c6a3d9ace4ed4ebb2d57329e2a492, type: 3}
       propertyPath: deathBurstColor.b
@@ -132,6 +132,7 @@ MonoBehaviour:
   lineOfSightBlockers:
     serializedVersion: 2
     m_Bits: 1
+  shootWhileImpaled: 0
   pattern: 1
   projectileCount: 3
   spreadAngle: 36

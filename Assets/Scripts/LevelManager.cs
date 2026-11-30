@@ -27,6 +27,10 @@ public sealed class LevelManager : MonoBehaviour
     private float timeLimit = 90f;
     [SerializeField, Tooltip("Enemies with a kill order number must die in that order; killing one too early loses the level.")]
     private bool killInOrder;
+    [SerializeField, Tooltip("On kill-order levels, numbered enemies that are not up next take no damage.")]
+    private bool protectOutOfTurn = true;
+    [SerializeField, Min(1), Tooltip("How many of the lowest remaining numbers can be damaged at once (1 = only the next one, 2 = the next two, ...). Killing any of them is allowed.")]
+    private int hittableNumbers = 1;
 
     [Header("Stars (clearing the level gives the first one)")]
     [SerializeField, Min(0f), Tooltip("Clear within this many seconds for 2 stars. 0 = two thirds of the time limit.")]
@@ -59,6 +63,13 @@ public sealed class LevelManager : MonoBehaviour
     public bool KillInOrder => killInOrder;
     /// <summary>Kill order number of the enemy that has to fall next, or 0 when none is left.</summary>
     public int NextKillOrder { get; private set; }
+    /// <summary>How many upcoming kill order numbers can be hit (and killed) at the same time.</summary>
+    public int HittableNumbers => hittableNumbers;
+    /// <summary>Highest kill order number that can currently be hit, or 0 when none is left.</summary>
+    public int LastHittableKillOrder { get; private set; }
+    /// <summary>The kill order numbers that can be hit right now, lowest first.</summary>
+    public IReadOnlyList<int> HittableKillOrders => hittableKillOrders;
+    private readonly List<int> hittableKillOrders = new();
     /// <summary>Lets a script (the tutorial) hold the clock until it is time for it.</summary>
     public bool TimerRunning { get; set; } = true;
     /// <summary>While true, killing the last enemy does not clear the level (the tutorial adds enemies step by step).</summary>
@@ -139,13 +150,39 @@ public sealed class LevelManager : MonoBehaviour
         if (!killInOrder)
             return;
 
-        NextKillOrder = 0;
+        // The lowest `hittableNumbers` distinct numbers still alive form the hittable window.
+        SortedSet<int> remaining = new();
         foreach (EnemyHealth2D enemy in livingEnemies)
-            if (enemy.KillOrder > 0 && (NextKillOrder == 0 || enemy.KillOrder < NextKillOrder))
-                NextKillOrder = enemy.KillOrder;
+            if (enemy.KillOrder > 0)
+                remaining.Add(enemy.KillOrder);
+
+        NextKillOrder = 0;
+        LastHittableKillOrder = 0;
+        hittableKillOrders.Clear();
+        foreach (int order in remaining)
+        {
+            if (hittableKillOrders.Count == 0)
+                NextKillOrder = order;
+            LastHittableKillOrder = order;
+            hittableKillOrders.Add(order);
+            if (hittableKillOrders.Count >= hittableNumbers)
+                break;
+        }
 
         foreach (EnemyHealth2D enemy in livingEnemies)
-            enemy.SetNextInOrder(enemy.KillOrder > 0 && enemy.KillOrder == NextKillOrder);
+        {
+            bool hittable = IsHittableOrder(enemy.KillOrder);
+            enemy.SetNextInOrder(enemy.KillOrder > 0 && hittable);
+            enemy.SetDamageLocked(protectOutOfTurn && enemy.KillOrder > 0 && !hittable);
+        }
+    }
+
+    /// <summary>True when an enemy with this kill order number may be hit and killed right now.</summary>
+    public bool IsHittableOrder(int killOrder)
+    {
+        if (!killInOrder || killOrder <= 0)
+            return true;
+        return NextKillOrder > 0 && killOrder >= NextKillOrder && killOrder <= LastHittableKillOrder;
     }
 
     private void Update()
@@ -213,7 +250,8 @@ public sealed class LevelManager : MonoBehaviour
             return;
 
         // Any enemy can be hit, but the numbered ones must fall in order.
-        if (killInOrder && enemy.KillOrder > 0 && enemy.KillOrder != NextKillOrder && State == LevelState.Playing)
+        // Killing any number inside the hittable window is fine; only one past it breaks the order.
+        if (killInOrder && enemy.KillOrder > 0 && !IsHittableOrder(enemy.KillOrder) && State == LevelState.Playing)
         {
             EnemiesChanged?.Invoke();
             Lose($"Wrong order! #{NextKillOrder} had to fall before #{enemy.KillOrder}.");

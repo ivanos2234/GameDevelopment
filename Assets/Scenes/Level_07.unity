@@ -1116,7 +1116,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LevelManager
   levelTitle: 'Level 7: Kill Order'
   objective: Destroy the enemies in number order
-  tip: Hit anyone you like, but if the wrong number breaks, you lose.
+  tip: Only the glowing number can be hurt - break them in order.
   timeLimit: 210
   killInOrder: 1
   twoStarTime: 0
